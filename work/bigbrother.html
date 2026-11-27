@@ -390,6 +390,57 @@
         }
       }
 
+      /* Wide but short screens: .main is fixed to the viewport, so anything
+         taller than the screen gets cropped. A script adds .compact to <body>
+         only when the content actually overflows; otherwise the layout is
+         untouched. The text column scrolls as a last resort. */
+      @media screen and (min-width: 1201px) {
+        .text-container {
+          max-height: calc(100vh - 70px);
+          overflow-y: auto;
+          scrollbar-width: thin;
+        }
+
+        body.compact .video-box video {
+          max-height: calc(100vh - 420px);
+          width: auto;
+          max-width: 100%;
+        }
+
+        body.compact .grid-content {
+          padding-top: 0.5rem;
+        }
+
+        body.compact .grid-content h2 {
+          font-size: 1.1rem;
+          padding-bottom: 0.5rem;
+        }
+
+        body.compact .grid-content h3 {
+          font-size: 1.1rem;
+        }
+
+        body.compact .grid-content p {
+          font-size: 0.4rem;
+          padding: 0.2rem 0.5rem;
+        }
+
+        body.compact .wrapper {
+          width: 200px;
+          height: 235px;
+        }
+
+        body.compact #background img {
+          width: 120px;
+          height: 120px;
+        }
+
+        body.compact #background figure {
+          width: 140px;
+          height: 140px;
+        }
+      }
+
       @media screen and (max-width: 1200px) {
         .main {
           top: -20px !important;
@@ -902,6 +953,29 @@
         x -= document.querySelector(".wrapper").getBoundingClientRect().left;
         scrollIt(x);
       });
+    </script>
+    <script>
+      // Switch to the compact layout only when the text (down to the
+      // "test me darling" link) would be cropped at the bottom of the
+      // viewport (wide but short screens). A slightly cropped video is fine.
+      (function () {
+        const body = document.body;
+        const lastText = document.querySelector(".text-container h3");
+        const video = document.querySelector(".video-box video");
+
+        function fit() {
+          body.classList.remove("compact");
+          if (window.innerWidth <= 1200) return;
+          const bottom = lastText.getBoundingClientRect().bottom;
+          if (bottom > window.innerHeight - 5) body.classList.add("compact");
+        }
+
+        fit();
+        window.addEventListener("load", fit);
+        window.addEventListener("resize", fit);
+        if (video) video.addEventListener("loadedmetadata", fit);
+        if (document.fonts) document.fonts.ready.then(fit);
+      })();
     </script>
   </body>
 </html>
